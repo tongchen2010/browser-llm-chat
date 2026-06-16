@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Browser LLM Chat — runs 100% in your browser</title>
+  <meta name="description" content="A ChatGPT-style assistant that runs entirely in your browser via WebGPU. No server, no API key, fully private." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%236ea8fe'/><path d='M16 1a15 15 0 000 30z' fill='%238b7cff'/></svg>" />
+  <link rel="preconnect" href="https://esm.run" />
+  <link rel="preconnect" href="https://huggingface.co" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">◐</span>
+        <div>
+          <h1>Browser LLM Chat</h1>
+          <p class="tagline">A chat assistant running <strong>100% in your browser</strong> — no server, no API key, fully private. Powered by WebGPU.</p>
+        </div>
+      </div>
+      <a class="ghlink" id="repo-link" href="#" target="_blank" rel="noopener" title="Source code">&lt;/&gt; Source</a>
+    </header>
+
+    <!-- ===== Setup panel: model selection + loading ===== -->
+    <section class="setup" id="setup">
+      <div class="status-row">
+        <span class="status-dot" id="gpu-dot"></span>
+        <span id="gpu-status">Checking WebGPU support…</span>
+      </div>
+
+      <div class="setup-controls" id="setup-controls" hidden>
+        <label for="model-select">Choose a model</label>
+        <div class="model-row">
+          <select id="model-select" aria-label="Model"></select>
+          <button id="load-btn" class="primary">Load model</button>
+        </div>
+        <p class="hint">
+          The model is downloaded once (a few hundred MB to ~2&nbsp;GB) from a free CDN, cached in your browser,
+          then runs on <em>your own</em> GPU. The first load is the slow part; after that it is instant.
+        </p>
+
+        <div class="progress-wrap" id="progress-wrap" hidden>
+          <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+          <p class="progress-text" id="progress-text">Starting…</p>
+        </div>
+      </div>
+
+      <div class="unsupported" id="unsupported" hidden>
+        <h3>WebGPU is not available in this browser 😕</h3>
+        <p>
+          This demo needs <strong>WebGPU</strong> to run the model on your graphics card. Try:
+        </p>
+        <ul>
+          <li>The latest <strong>Chrome</strong> or <strong>Edge</strong> on desktop (best support).</li>
+          <li>On Linux you may need to launch with <code>--enable-unsafe-webgpu</code>.</li>
+          <li>Check your status at <a href="https://webgpureport.org" target="_blank" rel="noopener">webgpureport.org</a>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===== Chat panel ===== -->
+    <main class="chat" id="chat" hidden>
+      <div class="messages" id="messages">
+        <div class="empty-state" id="empty-state">
+          <p>Model loaded and ready. Ask anything 👇</p>
+          <div class="examples" id="examples">
+            <button class="chip">Explain WebGPU like I'm five.</button>
+            <button class="chip">Write a haiku about graph neural networks.</button>
+            <button class="chip">Give me 3 ideas for a weekend coding project.</button>
+            <button class="chip">What's the difference between a stack and a queue?</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer">
+        <textarea id="input" rows="1" placeholder="Type a message…  (Enter to send, Shift+Enter for newline)"></textarea>
+        <button id="send-btn" class="primary" disabled>Send</button>
+        <button id="stop-btn" class="ghost" hidden>Stop</button>
+      </div>
+
+      <div class="chat-footer">
+        <button id="settings-toggle" class="link-btn">⚙ Settings</button>
+        <button id="clear-btn" class="link-btn">🗑 Clear chat</button>
+        <span class="spacer"></span>
+        <span class="stats" id="stats"></span>
+      </div>
+
+      <div class="settings" id="settings" hidden>
+        <label for="system-prompt">System prompt</label>
+        <textarea id="system-prompt" rows="2">You are a helpful, concise assistant running locally in the user's browser.</textarea>
+        <div class="slider-row">
+          <label for="temperature">Temperature: <span id="temp-val">0.7</span></label>
+          <input type="range" id="temperature" min="0" max="1.5" step="0.1" value="0.7" />
+        </div>
+        <p class="hint">Changing the model? Reload the page and pick a different one before loading.</p>
+      </div>
+    </main>
+
+    <footer class="pagefoot">
+      <span>Built with <a href="https://github.com/mlc-ai/web-llm" target="_blank" rel="noopener">WebLLM</a> · runs on-device via WebGPU · nothing is sent to any server.</span>
+    </footer>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
